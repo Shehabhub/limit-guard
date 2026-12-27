@@ -1,0 +1,13 @@
+{
+  "name": "limit-guard",
+  "description": "Saves your work before a usage limit runs out, then resumes it.",
+  "owner": {
+    "name": "shehabhub"
+  },
+  "plugins": [
+    {
+      "name": "limit-guard",
+      "source": "./plugins/limit-guard"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "name": "limit-guard",
+  "version": "0.1.0",
+  "description": "Saves your work and pauses before a Claude usage limit stops it, with AFK and Standard run modes. Beta, Windows first.",
+  "author": { "name": "shehabhub", "url": "https://github.com/Shehabhub" },
+  "homepage": "https://github.com/Shehabhub/limit-guard",
+  "repository": "https://github.com/Shehabhub/limit-guard",
+  "license": "MIT",
+  "keywords": ["usage-limit", "rate-limit", "status-line", "auto-resume", "afk"],
+  "userConfig": {
+    "defaultMode": { "type": "string", "title": "Run mode for new sessions", "description": "standard: you are present. afk: you are away, no question popups.", "options": ["standard", "afk"], "default": "standard" },
+    "timeZone": { "type": "string", "title": "Time zone", "description": "IANA name such as Europe/London. Empty uses this computer's zone.", "default": "" },
+    "fiveHourSave": { "type": "number", "title": "5-hour limit: save at (%)", "description": "Claude saves its work at this level.", "default": 95, "min": 1, "max": 100 },
+    "fiveHourStop": { "type": "number", "title": "5-hour limit: stop at (%)", "description": "Claude stops starting new work at this level.", "default": 97, "min": 1, "max": 100 },
+    "weeklyWarn": { "type": "number", "title": "Weekly limit: warn at (%)", "description": "A warning, nothing is paused.", "default": 90, "min": 1, "max": 100 },
+    "weeklyPause": { "type": "number", "title": "Weekly limit: pause at (%)", "description": "Claude saves and pauses until the weekly reset.", "default": 99, "min": 1, "max": 100 },
+    "autoResume": { "type": "boolean", "title": "Resume in the open session", "description": "Schedule one continuation inside this session for just after the reset.", "default": true },
+    "backgroundResume": { "type": "boolean", "title": "Resume in the background (Windows)", "description": "Also register a Windows scheduled task that continues this session headlessly, even with the editor closed. Claude then runs unattended with the permission mode below. Off by default.", "default": false },
+    "permissionMode": { "type": "string", "title": "Background resume permission mode", "description": "Used only by the background resume.", "options": ["auto", "acceptEdits", "default"], "default": "auto" },
+    "saveInstructions": { "type": "string", "title": "How to save", "description": "Your project's own save steps, added to the guard's messages. Empty uses a generic instruction.", "default": "" },
+    "afkRules": { "type": "string", "title": "Your AFK rules", "description": "Replaces the built-in AFK mode rules. Empty keeps them.", "default": "" },
+    "standardRules": { "type": "string", "title": "Your Standard rules", "description": "Replaces the built-in Standard mode rules. Empty keeps them.", "default": "" }
+  }
+}

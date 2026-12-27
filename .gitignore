@@ -1,0 +1,6 @@
+# written by Claude Code when the plugin loads or is tested
+plugins/limit-guard/.claude-plugin/types/
+__pycache__/
+*.pyc
+*.log
+.DS_Store

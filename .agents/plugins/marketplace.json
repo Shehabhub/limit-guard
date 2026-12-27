@@ -1,0 +1,12 @@
+{
+  "name": "limit-guard",
+  "interface": { "displayName": "Limit Guard" },
+  "plugins": [
+    {
+      "name": "limit-guard-codex",
+      "source": { "source": "local", "path": "./plugins/limit-guard-codex" },
+      "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
+      "category": "Productivity"
+    }
+  ]
+}

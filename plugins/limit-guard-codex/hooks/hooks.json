@@ -1,0 +1,95 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I -B -c \"import os,runpy; runpy.run_path(os.path.join(os.environ['PLUGIN_ROOT'],'scripts','guard.py'),run_name='__main__')\" hook",
+            "commandWindows": "python -I -B -c \"import os,runpy; runpy.run_path(os.path.join(os.environ['PLUGIN_ROOT'],'scripts','guard.py'),run_name='__main__')\" hook",
+            "timeout": 20,
+            "statusMessage": "Limit Guard for Codex"
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I -B -c \"import os,runpy; runpy.run_path(os.path.join(os.environ['PLUGIN_ROOT'],'scripts','guard.py'),run_name='__main__')\" hook",
+            "commandWindows": "python -I -B -c \"import os,runpy; runpy.run_path(os.path.join(os.environ['PLUGIN_ROOT'],'scripts','guard.py'),run_name='__main__')\" hook",
+            "timeout": 20,
+            "statusMessage": "Limit Guard for Codex"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I -B -c \"import os,runpy; runpy.run_path(os.path.join(os.environ['PLUGIN_ROOT'],'scripts','guard.py'),run_name='__main__')\" hook",
+            "commandWindows": "python -I -B -c \"import os,runpy; runpy.run_path(os.path.join(os.environ['PLUGIN_ROOT'],'scripts','guard.py'),run_name='__main__')\" hook",
+            "timeout": 20,
+            "statusMessage": "Limit Guard for Codex"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I -B -c \"import os,runpy; runpy.run_path(os.path.join(os.environ['PLUGIN_ROOT'],'scripts','guard.py'),run_name='__main__')\" hook",
+            "commandWindows": "python -I -B -c \"import os,runpy; runpy.run_path(os.path.join(os.environ['PLUGIN_ROOT'],'scripts','guard.py'),run_name='__main__')\" hook",
+            "timeout": 20,
+            "statusMessage": "Limit Guard for Codex"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I -B -c \"import os,runpy; runpy.run_path(os.path.join(os.environ['PLUGIN_ROOT'],'scripts','guard.py'),run_name='__main__')\" hook",
+            "commandWindows": "python -I -B -c \"import os,runpy; runpy.run_path(os.path.join(os.environ['PLUGIN_ROOT'],'scripts','guard.py'),run_name='__main__')\" hook",
+            "timeout": 20,
+            "statusMessage": "Limit Guard for Codex"
+          }
+        ]
+      }
+    ],
+    "Interrupt": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I -B -c \"import os,runpy; runpy.run_path(os.path.join(os.environ['PLUGIN_ROOT'],'scripts','guard.py'),run_name='__main__')\" hook",
+            "commandWindows": "python -I -B -c \"import os,runpy; runpy.run_path(os.path.join(os.environ['PLUGIN_ROOT'],'scripts','guard.py'),run_name='__main__')\" hook",
+            "timeout": 3,
+            "statusMessage": "Limit Guard for Codex"
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I -B -c \"import os,runpy; runpy.run_path(os.path.join(os.environ['PLUGIN_ROOT'],'scripts','guard.py'),run_name='__main__')\" hook",
+            "commandWindows": "python -I -B -c \"import os,runpy; runpy.run_path(os.path.join(os.environ['PLUGIN_ROOT'],'scripts','guard.py'),run_name='__main__')\" hook",
+            "timeout": 3,
+            "statusMessage": "Limit Guard for Codex"
+          }
+        ]
+      }
+    ]
+  }
+}
