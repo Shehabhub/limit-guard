@@ -58,7 +58,8 @@ const world = ($: any, on: any, setup: Setup = {}) => {
     const v = env[e.name]
     return v instanceof Error ? { deny: v.message } : { value: v }
   })
-  const path = (p: string) => p.replace(/\\/g, '/')
+  // Outside Windows `C:/state` is a relative path, so the engine puts the working folder in front of it.
+  const path = (p: string) => p.replace(/\\/g, '/').replace(/^.*\/(?=C:\/state\/)/, '')
   on('fs.exists', (_: any, e: any) => ({ value: path(e.path) in files || held.has(path(e.path)) }))
   on('fs.read', (_: any, e: any) => {
     const p = path(e.path)
