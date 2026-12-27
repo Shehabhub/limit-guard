@@ -2,8 +2,9 @@
 
 ## 0.1.2 (2026-12-27)
 
-- Privacy: the background resume no longer copies Claude's answer into `resume.log`. A failed run keeps its last five
-  output lines, so it can still be diagnosed.
+- Privacy: the background resume no longer writes anything Claude prints into `resume.log`, also when a run fails. It
+  records the exit code and the number of output lines.
+- The README says what the thresholds do: they ask the agent, and cannot make sure it saved.
 - Resume messages say the reset was expected, since a timer does not prove the limit is available.
 
 ## 0.1.1 (2026-12-27)

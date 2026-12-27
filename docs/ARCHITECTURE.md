@@ -56,5 +56,5 @@ Codex keeps its files in the plugin data folder Codex provides. Claude Code:
 
 `%LOCALAPPDATA%\limit-guard` on Windows, otherwise `$XDG_STATE_HOME/limit-guard` or `~/.local/state/limit-guard`:
 `modes/`, `guard.log`, and for background resume `resume-*.json`, `prompt-*.json`, a lease, a claim and `resume.log`.
-`resume.log` records when each run started and ended. Claude's answer is not copied into it; a failed run keeps its last
-five output lines.
+`resume.log` records start and end times, the exit code and how many lines Claude printed, never the lines themselves,
+also when a run fails. The session transcript holds what Claude answered.

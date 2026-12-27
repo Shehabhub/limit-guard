@@ -36,8 +36,9 @@ function New-Stub([string]$Folder, [string]$Name, [string]$Body) {
 $record = "@{ args = `$args; run = `$env:LIMIT_GUARD_RESUME_RUN; dir = (Get-Location).Path } | ConvertTo-Json -Compress | Add-Content -LiteralPath '$called'"
 $stub = New-Stub 'stub' 'claude.ps1' $record
 $slow = New-Stub 'slow' 'claude.ps1' "$record`nStart-Sleep 60"
-$failing = New-Stub 'failing' 'claude.ps1' "$record`nWrite-Output 'WHY-IT-FAILED'`nexit 7"
 $talking = New-Stub 'talking' 'claude.ps1' "$record`nWrite-Output 'PRIVATE-ANSWER'"
+$privateFailure = New-Stub 'privateFailure' 'claude.ps1' "$record`nWrite-Output 'PRIVATE-ANSWER'`nWrite-Error 'PRIVATE-ERROR'`nexit 7"
+$throwing = New-Stub 'throwing' 'claude.ps1' "throw 'PRIVATE-EXCEPTION'"
 $cmdStub = New-Stub 'cmd' 'claude.cmd' "@echo off`r`necho called %* >> `"$root\cmd-called.txt`""
 
 $failed = [Collections.Generic.List[string]]::new()
@@ -104,9 +105,10 @@ try {
     $cli = @(@(Get-Calls)[0].args) -join ' '
     Assert 'a tampered state file cannot widen permissions' ($cli -match '--permission-mode default' -and $cli -notmatch 'dangerously|--model|--effort')
 
-    Set-Armed -Claude $failing
-    Assert "the run's exit code is kept" ((Invoke-Runner) -eq 7 -and (Get-Log) -match 'END exit 7')
-    Assert 'a failed run keeps its last output for diagnosis' ((Get-Log) -match 'claude: WHY-IT-FAILED')
+    Set-Armed -Claude $privateFailure
+    Assert 'a failed run keeps its exit code and logs no output' ((Invoke-Runner) -eq 7 -and (Get-Log) -match 'END exit 7' -and (Get-Log) -notmatch 'PRIVATE-')
+    Set-Armed -Claude $throwing
+    Assert 'exceptions do not copy private messages into the log' ((Invoke-Runner) -eq 1 -and (Get-Log) -match 'ERROR' -and (Get-Log) -notmatch 'PRIVATE-EXCEPTION')
     Set-Armed -Claude $talking
     Assert "a successful run logs the outcome, not Claude's answer" ((Invoke-Runner) -eq 0 -and (Get-Log) -match 'END exit 0, output lines: 1' -and (Get-Log) -notmatch 'PRIVATE-ANSWER')
 

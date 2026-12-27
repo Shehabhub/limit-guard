@@ -1,17 +1,19 @@
 # limit-guard
 
-**Your coding agent saves its work before a usage limit stops it, and picks it up again after the reset.**
+**limit-guard asks your coding agent to save progress near a usage limit and helps it resume later.**
 
 [![CI](https://github.com/Shehabhub/limit-guard/actions/workflows/ci.yml/badge.svg)](https://github.com/Shehabhub/limit-guard/actions/workflows/ci.yml)
 · MIT · beta · Windows first
 
 A long task that hits the 5-hour or weekly limit often stops in the middle: notes unwritten, next step forgotten.
-limit-guard watches the limits, tells the agent to reach a safe point and write down where it is, and arranges one
-resume for just after the reset.
+limit-guard asks for a checkpoint. It cannot verify that the agent saved the work or guarantee a scheduled resume will run.
 
-It works with **Claude Code** and with **Codex**, as two small plugins with the same thresholds, the same two run modes
-and the same settings names. The Claude Code plugin is the more complete of the two; see [Codex](#codex) for what the
-other one does.
+Its two plugins share the thresholds, the two run modes and the setting names.
+
+| Plugin | Status line | Resume |
+| --- | --- | --- |
+| Claude Code | Yes | Open session or optional Windows background task. The expected reset time does not confirm availability. |
+| [Codex](#codex) | No | Advisory guard. Experimental timed resume requires an open daemon-backed session and confirmed usage permission. Untested end to end. |
 
 ## Claude Code
 
@@ -41,10 +43,10 @@ auto-compact setting), each usage limit with its reset time, and the session cos
 
 | At | What happens |
 | --- | --- |
-| 5-hour 95% | the agent saves its work and schedules one resume |
-| 5-hour 97% | no new step is started |
+| 5-hour 95% | asks the agent to save and schedule one resume if enabled |
+| 5-hour 97% | asks the agent to start no new step |
 | weekly 90% | a warning |
-| weekly 99% | the agent saves and pauses until the weekly reset |
+| weekly 99% | asks the agent to save and pause until the weekly reset |
 
 If a limit is reset early, the pause is cleared and the planned resume is removed.
 

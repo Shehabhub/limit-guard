@@ -142,15 +142,15 @@ try {
     try {
         $ErrorActionPreference = 'Continue'
         $global:LASTEXITCODE = 0
-        # Claude's answer is not logged: the session transcript already holds it. A failed run keeps a short tail.
+        # Claude's output is only counted, also on failure: it can hold private text, and the transcript keeps it.
         $lines = 0
-        $tail = [Collections.Generic.Queue[string]]::new()
-        & $s.claude @cli *>&1 | ForEach-Object {
-            $lines++
-            $tail.Enqueue([string]$_)
-            if ($tail.Count -gt 5) { $null = $tail.Dequeue() }
-        }
+        & $s.claude @cli *>&1 | ForEach-Object { $lines++ }
         $exit = $LASTEXITCODE
+    }
+    catch {
+        # An exception from the call can carry the same text, so only its type is logged.
+        Write-Log "ERROR the claude call failed ($($_.Exception.GetType().Name))"
+        $exit = 1
     }
     finally {
         $ErrorActionPreference = 'Stop'
@@ -158,7 +158,6 @@ try {
         $env:LIMIT_GUARD_RESUME_RUN = $null
     }
     Write-Log "END exit $exit, output lines: $lines"
-    if ($exit -ne 0) { foreach ($line in $tail) { Write-Log "claude: $($line.Substring(0, [Math]::Min(300, $line.Length)))" } }
   } while ($false)
 }
 catch {
