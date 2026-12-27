@@ -147,8 +147,13 @@ const runStep = async ($: EngineInterface,
   void arm($, { dir, id, resetsAt: step.reset, permissionMode: ctx.settings.permissionMode })
     .then(async result => {
       const ok = result.startsWith('armed')
+      const marks = await readMarks($, id)
+      // The limit reset early while the task was being scheduled, so the cancel found nothing to remove.
+      if (!marks[step.type === 'weekly-pause' ? 'seven_day_pause' : 'five_hour']) {
+        await disarmIfArmed($, dir, id, 'the limit reset while the resume was being armed')
+        return
+      }
       if (ok) {
-        const marks = await readMarks($, id)
         await $.store.set(marksKey(id), { ...marks, armed: { reset: step.reset, at: 0 } })
       } else {
         $.ui.toast(`Background resume failed: ${result}`)

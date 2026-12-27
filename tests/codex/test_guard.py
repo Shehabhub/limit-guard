@@ -381,6 +381,19 @@ class Delivery(Case):
 
         return call, sent
 
+    def test_mode_change_during_verification_does_not_strand_a_ticket(self):
+        ticket = self.arm()
+        call, sent = self.server()
+
+        def change_mode(method, params=None):
+            if method == "thread/read":
+                self.prompt("mode afk")
+            return call(method, params)
+
+        resume.attempt(self.root, self.sid, ticket, self.cfg, change_mode)
+        state = self.state()
+        self.assertEqual((sent, state.mode, state.phase, state.ticket), ([], "afk", "manual", ""))
+
     def test_sends_one_prompt_into_the_same_thread(self):
         ticket = self.arm()
         call, sent = self.server()
@@ -415,6 +428,12 @@ class Delivery(Case):
 
 
 class Faults(Case):
+    def test_in_place_window_edit_is_persisted(self):
+        self.prompt()
+        with store.session(self.root, self.sid, self.cfg) as s:
+            s.marks["five"]["reset"] = 123
+        self.assertEqual(self.state().marks["five"]["reset"], 123)
+
     def test_a_damaged_state_file_is_set_aside(self):
         (self.root / (self.sid + ".json")).write_text("{ not json", encoding="utf-8")
         self.assert_passes(self.prompt())
@@ -501,6 +520,8 @@ class Installed(unittest.TestCase):
         self.assertEqual((entry["name"], market["name"]), (manifest["name"], "limit-guard"))
         claude = json.loads((REPO / "plugins/limit-guard/.claude-plugin/plugin.json").read_text("utf-8"))
         self.assertEqual(manifest["version"], claude["version"])  # One release covers both.
+        api = (PLUGIN / "scripts/codex_api.py").read_text("utf-8")
+        self.assertIn('"version": "%s"' % manifest["version"], api)  # What the app-server is told.
 
 
 if __name__ == "__main__":

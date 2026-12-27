@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.1 (2026-12-27)
+
+- Fixed: a limit that reset early while the background resume was still being scheduled could leave the resume waiting.
+- Fixed: cancelling a background resume now removes the appointment even when Task Scheduler is unavailable.
+- Fixed (Codex): a mode change while a timed resume was being checked could leave it shown as armed with nothing waiting.
+- Fixed (Codex): an edit made inside a saved value was not written back.
+
 ## 0.1.0 (2026-12-27)
 
 First public beta.

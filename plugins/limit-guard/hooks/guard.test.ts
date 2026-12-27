@@ -26,6 +26,7 @@ type Setup = {
   held?: string[] // files that exist and cannot be read (an open lease)
   probe?: number
   armExit?: number
+  armGate?: Promise<void> // holds the arm script, as a slow PowerShell start does
 }
 
 const world = ($: any, on: any, setup: Setup = {}) => {
@@ -76,12 +77,13 @@ const world = ($: any, on: any, setup: Setup = {}) => {
     writes.push(path(e.path))
     return { value: undefined }
   })
-  on('process.run', (_: any, e: any) => {
+  on('process.run', async (_: any, e: any) => {
     argvs.push([...e.argv])
     cwds.push(String(e.init?.cwd ?? e.cwd ?? ''))
     const script = decode(e.argv)
     scripts.push(script)
     const probe = script.includes(' -Probe ')
+    if (setup.armGate && !probe && !script.includes(' -Disarm ')) await setup.armGate
     const exitCode = probe ? (setup.probe ?? 0) : (setup.armExit ?? 0)
     if (!probe && exitCode === 0 && script.includes('Arm-Resume.ps1')) {
       if (script.includes(' -Disarm ')) delete files[`${DIR}/resume-${/-SessionId '([^']+)'/.exec(script)![1]}.json`]
@@ -333,6 +335,19 @@ test('an early 5-hour reset clears the pause once and says so', BACKGROUND, asyn
   expect(w.sent[1]).toContain('early reset')
   expect(w.sent[1]).toContain('CronDelete')
   expect(w.scripts.at(-1)).toContain(' -Disarm ')
+})
+
+test('an early reset while the resume is still being armed cancels it', BACKGROUND, async ($, on) => {
+  let release!: () => void
+  const w = world($, on, { armGate: new Promise<void>(resolve => (release = resolve)) })
+  await measure($, [five(95)])
+  await measure($, [five(10)])
+  release()
+  await settle()
+  expect(w.files[`${DIR}/resume-${SID}.json`]).toBe(undefined)
+  expect(w.sent).toHaveLength(1)
+  expect(w.sent[0]).toContain('early reset')
+  expect(w.store[`guard:${SID}`].armed).toBe(undefined)
 })
 
 test('after an early reset the guard can fire again', UTC, async ($, on) => {

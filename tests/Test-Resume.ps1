@@ -233,6 +233,13 @@ try {
     $r = @(& $pwsh -NoProfile -File $arm -Disarm -SessionId $sid -StateDir $state) -join "`n"
     Assert 'disarm removes this session state and prompt' ($r -match 'removed 0 task' -and -not (Test-Path $stateFile) -and -not (Test-Path (Join-Path $state "prompt-$sid.json")))
 
+    Set-Armed
+    $failure = & {
+        function New-Object { throw 'scheduler unavailable' }
+        & $arm -Disarm -SessionId $sid -StateDir $state
+    }
+    Assert 'scheduler failure still cancels the local appointment' ($failure -match 'ARM_FAILED: scheduler unavailable' -and -not (Test-Path -LiteralPath $stateFile))
+
     # ---- One real scheduled task, only when asked ------------------------------------------------------------------------
     if ($RealTask) {
         Reset-Folder
