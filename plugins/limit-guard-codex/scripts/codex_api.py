@@ -94,7 +94,7 @@ def server(root, cfg, *, live=False, timeout=8):
             return reply["result"]
 
         try:
-            call("initialize", {"clientInfo": {"name": "limit_guard", "version": "0.1.1"},
+            call("initialize", {"clientInfo": {"name": "limit_guard", "version": "0.1.2"},
                                 "capabilities": {"experimentalApi": True}})
             proc.stdin.write(b'{"method":"initialized","params":{}}\n')
             proc.stdin.flush()

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.2 (2026-12-27)
+
+- Privacy: the background resume no longer copies Claude's answer into `resume.log`. A failed run keeps its last five
+  output lines, so it can still be diagnosed.
+- Resume messages say the reset was expected, since a timer does not prove the limit is available.
+
 ## 0.1.1 (2026-12-27)
 
 - Fixed: a limit that reset early while the background resume was still being scheduled could leave the resume waiting.

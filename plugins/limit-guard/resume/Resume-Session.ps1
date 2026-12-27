@@ -121,7 +121,7 @@ try {
     $text = ''
     try { $text = [string](Get-Content -LiteralPath (Join-Path $StateDir "prompt-$SessionId.json") -Raw | ConvertFrom-Json).$mode } catch { }
     if (-not $text) {
-        $text = 'USAGE GUARD (automatic): the usage limit has reset. Continue the work saved before the guard paused it. ' +
+        $text = 'USAGE GUARD (automatic): the expected usage limit reset time has passed. Continue the work saved before the guard paused it. ' +
             'Nobody may be present: ask no questions, do nothing irreversible, and finish with a short summary.'
     }
     # cmd.exe reads a .cmd shim's arguments again, so the text loses line breaks and every character cmd acts on.
@@ -142,7 +142,14 @@ try {
     try {
         $ErrorActionPreference = 'Continue'
         $global:LASTEXITCODE = 0
-        & $s.claude @cli *>&1 | ForEach-Object { Write-Log "claude: $_" }
+        # Claude's answer is not logged: the session transcript already holds it. A failed run keeps a short tail.
+        $lines = 0
+        $tail = [Collections.Generic.Queue[string]]::new()
+        & $s.claude @cli *>&1 | ForEach-Object {
+            $lines++
+            $tail.Enqueue([string]$_)
+            if ($tail.Count -gt 5) { $null = $tail.Dequeue() }
+        }
         $exit = $LASTEXITCODE
     }
     finally {
@@ -150,7 +157,8 @@ try {
         Pop-Location
         $env:LIMIT_GUARD_RESUME_RUN = $null
     }
-    Write-Log "END exit $exit"
+    Write-Log "END exit $exit, output lines: $lines"
+    if ($exit -ne 0) { foreach ($line in $tail) { Write-Log "claude: $($line.Substring(0, [Math]::Min(300, $line.Length)))" } }
   } while ($false)
 }
 catch {

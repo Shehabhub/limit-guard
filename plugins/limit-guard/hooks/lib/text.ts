@@ -33,7 +33,7 @@ export const modeBlock = (m: Mode, s: Settings, id: string, modeFile: string): s
 
 /** Without a log path it is the text for the background copy, which must not take its own START as another run. */
 export const resumeText = (m: Mode, logPath?: string): string =>
-  `Resume after the usage limit reset, in ${modeName(m)}. Continue from where this session stopped: compare with the actual state of the files and records first, and treat a step that is already finished as done. ` +
+  `Resume after the expected usage limit reset, in ${modeName(m)}. Continue from where this session stopped: compare with the actual state of the files and records first, and treat a step that is already finished as done. ` +
   (m === 'afk'
     ? 'Carry on through the following steps; stop only at a real blocker or an approval not already given. '
     : 'Do the next step only, then stop with one short line and a ready-to-paste resume message. ') +

@@ -1,6 +1,6 @@
 {
   "name": "limit-guard-codex",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Checkpoint work near Codex usage limits and resume approved steps after a verified reset. Windows-first beta.",
   "author": { "name": "shehabhub" },
   "repository": "https://github.com/shehabhub/limit-guard",
