@@ -38,9 +38,10 @@ try {
     $stateFile = Join-Path $StateDir "resume-$SessionId.json"
 
     if ($Disarm) {
+        # Invalidate local state even if Task Scheduler is unavailable when we cancel.
+        Remove-Item -LiteralPath $stateFile, (Join-Path $StateDir "prompt-$SessionId.json") -Force -ErrorAction SilentlyContinue
         $removed = 0
         foreach ($task in @(Get-OwnTask $base)) { $task.Folder.DeleteTask($task.Name, 0); $removed++ }
-        Remove-Item -LiteralPath $stateFile, (Join-Path $StateDir "prompt-$SessionId.json") -Force -ErrorAction SilentlyContinue
         Write-Output "removed $removed task(s)"
         exit 0
     }

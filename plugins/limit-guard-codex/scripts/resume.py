@@ -108,7 +108,13 @@ def attempt(root, sid, ticket, cfg, call):
     reading = parse_limits(call("account/rateLimits/read"), time.time())
     cfg = config(root)
     with session(root, sid, cfg) as state:
+        if state.ticket != ticket or state.phase != "armed":
+            return
         if state != saved:
+            # This one-shot worker is leaving. Only retire its own unclaimed ticket.
+            state.cancel("manual")
+            state.error = "resume_state_changed"
+            log(root, state.error)
             return
         now = time.time()
         if not (state.due <= now <= state.due + LATE and enabled(state, cfg)

@@ -1,5 +1,6 @@
 """One local metadata file per UUID. Never store tool input, prompts or RPC bodies."""
 from contextlib import contextmanager
+from copy import deepcopy
 from dataclasses import asdict, dataclass, field
 import json
 import os
@@ -200,7 +201,7 @@ def session(root, sid, cfg):
             raw = load(path, None)
             if raw is not None and raw.keys() != Session.__dataclass_fields__.keys():
                 raise ValueError("incomplete state")
-            state = Session(**raw) if raw is not None else Session(mode=cfg["defaultMode"])
+            state = Session(**deepcopy(raw)) if raw is not None else Session(mode=cfg["defaultMode"])
             state.check()
         except (ValueError, TypeError, RecursionError):
             # A damaged state file must not stick to the session forever. Set it aside and start clean:
